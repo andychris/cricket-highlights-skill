@@ -42,3 +42,17 @@ Update later with `git pull` in that folder.
 - The match footage belongs to the stream owners: ask before reposting.
 - The music is free for social media and YouTube under the Mixkit licence; do not register it with a rights service.
 - Claude cannot hear the audio, so listen to each video once before posting.
+
+## Instagram (optional)
+
+Posts a finished Reel to your Instagram straight from Claude, only when you say yes to that Reel. It goes public at once.
+One-time setup (about 15 minutes, all free):
+1. Make your Instagram a professional account (Settings > Account type and tools > Switch to professional account > Creator).
+2. Sign in at developers.facebook.com with the Facebook account linked to it and register as a developer.
+3. Create an app with the use case "Manage messaging & content on Instagram"; in its permissions add `instagram_business_basic` and
+   `instagram_business_content_publish`.
+4. Create a free business portfolio (business.facebook.com) and connect it to the app (API setup with Unified login).
+5. App roles > Add People > Instagram Tester > your Instagram username; accept the invite at instagram.com/accounts/manage_access > Tester Invites.
+6. API setup with Unified login: Create new configuration (the template is fine), then Generate token next to your account and Copy it.
+7. `python scripts/ig_token.py <your Instagram account id>` (the number under your username there) saves it without showing it.
+8. `python scripts/instagram.py check` shows the account name and posts nothing.

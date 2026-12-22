@@ -77,6 +77,9 @@ Team-mates and other teams: check the scorecard. Two players can have similar na
    description. Only scorecard facts; credit the stream owner, link the full match and scorecard, name the music. Give the user the texts in chat too.
 9. **YouTube, optional, only when the user asks for that video.** If they set it up (README), `S/youtube.py <folder> <Name_figures> short` and
    `video` upload as PRIVATE with the texts from that file. Not signed in: `youtube.py signin` in the background; the user signs in.
+9b. **Instagram, optional, only with the user's clear yes for that Reel.** If they set it up (README), `S/instagram.py check` (account and
+   posts left; posts nothing), then `S/instagram.py <folder> <Name_figures> --post`. The Reel is PUBLIC at once (no private option). It cannot
+   add Instagram music or the cover: for a trending song or a chosen cover the user posts from the app.
    Not set up: they upload by hand. Making it public is the user's decision, each time.
 
 ## No-music video: only when the user asks and names a song
