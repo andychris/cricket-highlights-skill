@@ -1,0 +1,78 @@
+{
+ "url": "https://www.youtube.com/watch?v=...",
+ "scorecard": "https://cricheroes.com/scorecard/...",
+ "result": "HOME XI WON BY 159 RUNS",
+ "scores": "223  v  AWAY XI 64",
+ "credit": "Match footage: the stream owner",
+ "colors": {
+  "team": [
+   20,
+   92,
+   235
+  ],
+  "accent": [
+   255,
+   132,
+   16
+  ],
+  "dark": [
+   8,
+   16,
+   44
+  ]
+ },
+ "beat_from_shot": 3,
+ "crop_h": 936,
+ "player": "PLAYER  #10",
+ "role": "HOME XI",
+ "figures": "2/3",
+ "figures_line": "3 OVERS   |   1 MAIDEN   |   ECONOMY 1.00",
+ "rows": [
+  [
+   "BATTER A",
+   "LBW",
+   "11"
+  ],
+  [
+   "BATTER B",
+   "LBW",
+   "7"
+  ],
+  [
+   "BATTING",
+   "2 FOURS, 5 BALLS",
+   "11*"
+  ]
+ ],
+ "clips": {
+  "f1": {
+   "video_at": 8438,
+   "length": 21,
+   "start": 6,
+   "dur": 10
+  },
+  "f2": {
+   "video_at": 8486,
+   "length": 20,
+   "start": 5,
+   "dur": 11
+  },
+  "w1": {
+   "video_at": 12588,
+   "length": 56,
+   "start": 20.5,
+   "dur": 12
+  },
+  "w2": {
+   "video_at": 13566,
+   "length": 18.3,
+   "start": 5.5,
+   "dur": 12.5
+  }
+ },
+ "music": {
+  "file": "music/need_for_speed.mp3",
+  "from": 11.07,
+  "bpm": 140.05
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "url": "https://www.youtube.com/watch?v=...",
+ "scorecard": "https://cricheroes.com/scorecard/...",
+ "result": "HOME XI WON BY 60 RUNS (DLS)",
+ "scores": "243/7  v  AWAY XI 183/8",
+ "credit": "Match footage: the stream owner",
+ "colors": {
+  "team": [
+   20,
+   92,
+   235
+  ],
+  "accent": [
+   255,
+   132,
+   16
+  ],
+  "dark": [
+   8,
+   16,
+   44
+  ]
+ },
+ "crop_h": 936,
+ "player": "BATTER",
+ "role": "HOME XI",
+ "figures": "22",
+ "figures_line": "28 BALLS   |   5 FOURS",
+ "rows": [
+  [
+   "FOURS",
+   "20 RUNS",
+   "5"
+  ],
+  [
+   "SINGLES",
+   "2 RUNS",
+   "2"
+  ],
+  [
+   "TEAM",
+   "30 OVERS",
+   "243/7"
+  ]
+ ],
+ "clips": {},
+ "music": {
+  "file": "music/rock_the_game.mp3",
+  "from": 0.091,
+  "bpm": 120.05
+ },
+ "headline": "BATTER",
+ "subline": "22 (28)  |  5 FOURS",
+ "teams": "HOME XI v AWAY XI",
+ "event": "CLUB T30  |  19 DEC 2026",
+ "cold": [
+  "5 FOURS",
+  "22 RUNS",
+  "28 BALLS"
+ ],
+ "balls": []
+}

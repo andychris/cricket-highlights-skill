@@ -1,0 +1,33 @@
+{
+ "licence": "Mixkit Stock Music Free License, read 2026-12-21: https://mixkit.co/license/#musicFree - social media and YouTube allowed, no credit needed; not TV, radio, CD/DVD or games; do not register it with a rights service. If a claim comes, write to team@mixkit.co.",
+ "tracks": {
+  "need_for_speed.mp3": {
+   "title": "Need for speed",
+   "by": "Arulo",
+   "url": "https://assets.mixkit.co/music/369/369.mp3",
+   "bpm": 140.05,
+   "first_beat": 0.785,
+   "drop": 13.64,
+   "length": 97.8,
+   "suits": "fast trap: wickets, short all-round clips"
+  },
+  "sports_highlights.mp3": {
+   "title": "Sports Highlights",
+   "by": "Ahjay Stelino",
+   "url": "https://assets.mixkit.co/music/51/51.mp3",
+   "bpm": 125.0,
+   "first_beat": 0.064,
+   "length": 96.4,
+   "suits": "upbeat, even energy: long batting innings"
+  },
+  "rock_the_game.mp3": {
+   "title": "Rock the Game",
+   "by": "Ahjay Stelino",
+   "url": "https://assets.mixkit.co/music/49/49.mp3",
+   "bpm": 120.05,
+   "first_beat": 0.091,
+   "length": 102.4,
+   "suits": "rock, steady drive: power hitting, team wins"
+  }
+ }
+}

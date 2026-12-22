@@ -1,0 +1,84 @@
+{
+ "url": "https://www.youtube.com/watch?v=...",
+ "scorecard": "https://cricheroes.com/scorecard/...",
+ "result": "HOME XI WON BY 60 RUNS (DLS)",
+ "scores": "243/7  v  AWAY XI 183/8",
+ "credit": "Match footage: the stream owner",
+ "colors": {
+  "team": [
+   20,
+   92,
+   235
+  ],
+  "accent": [
+   255,
+   132,
+   16
+  ],
+  "dark": [
+   8,
+   16,
+   44
+  ]
+ },
+ "beat_from_shot": 3,
+ "crop_h": 936,
+ "player": "BATTER",
+ "role": "HOME XI",
+ "figures": "22",
+ "figures_line": "28 BALLS   |   5 FOURS",
+ "rows": [
+  [
+   "FOURS",
+   "20 RUNS",
+   "5"
+  ],
+  [
+   "SINGLES",
+   "2 RUNS",
+   "2"
+  ],
+  [
+   "TEAM",
+   "30 OVERS",
+   "243/7"
+  ]
+ ],
+ "clips": {
+  "v1": {
+   "video_at": 592,
+   "length": 18,
+   "start": 3.8,
+   "dur": 8
+  },
+  "v2": {
+   "video_at": 1184,
+   "length": 19,
+   "start": 5.5,
+   "dur": 6.5
+  },
+  "v3": {
+   "video_at": 1523,
+   "length": 18,
+   "start": 4.5,
+   "dur": 6.5
+  },
+  "v4": {
+   "video_at": 2043,
+   "length": 18,
+   "start": 5,
+   "dur": 6.5
+  },
+  "v5": {
+   "video_at": 2745,
+   "length": 20,
+   "start": 8,
+   "dur": 7.5
+  }
+ },
+ "music": {
+  "file": "music/rock_the_game.mp3",
+  "from": 0.091,
+  "bpm": 120.05
+ }
+}

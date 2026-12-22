@@ -1,0 +1,40 @@
+# Cricket highlights (Claude Code skill)
+
+A [Claude Code](https://claude.com/claude-code) skill that turns a CricHeroes match stream and scorecard into animated
+highlight videos of your wickets, boundaries and catches: a fast vertical Instagram Reel (about 45 s) and a longer
+widescreen YouTube edit (about 75 s), cut on the beat of free licensed music, with your team colours.
+Optionally also AI-sharpened versions.
+
+Just tell Claude something like *"make highlights of my bowling from this match"* and give it the YouTube stream link and the
+CricHeroes scorecard link. The first time, it asks for your name, shirt, team and colours and saves them in `profile.json`.
+
+- `SKILL.md`: the guide Claude follows
+- `LEARNINGS.md`: what each match taught us (Claude adds to it)
+- `examples/`: finished edits (names replaced) to copy from: a bowler, a batter, a batter with a catch
+- `scripts/`: score bar reading, shot finding, rendering, sharpening, checks
+
+## Install (Windows only)
+1. Install the tools: Python 3.11+, `ffmpeg` (on PATH), Node.js, Git, then
+   `pip install -U "yt-dlp[default]" opencv-python numpy Pillow`
+2. Get the skill into your Claude Code skills folder:
+   ```
+   git clone https://github.com/andychris/cricket-highlights-skill "%USERPROFILE%\.claude\skills\cricket-highlights"
+   ```
+3. Download the music (free [Mixkit](https://mixkit.co/license/#musicFree) tracks; the files are not kept in this repo):
+   `python "%USERPROFILE%\.claude\skills\cricket-highlights\scripts\get_music.py"`
+4. Restart Claude Code. It reads scorecards through Chrome, so install [Claude in Chrome](https://claude.com/chrome) too.
+
+Update later with `git pull` in that folder.
+
+### Optional
+- **AI sharpening**: an NVIDIA GPU, `torch` with CUDA, and the two model files named at the top of `scripts/sharpen.py`
+  in `%USERPROFILE%\.cache\realesrgan`. Without it you get the two standard videos.
+- **Copy to an Android phone**: `adb` on PATH and USB debugging on; set `"phone_copy": true` in `profile.json`.
+- **Upload to YouTube from Claude**: create a Google Cloud project, enable *YouTube Data API v3*, make an OAuth client of type
+  *Desktop app*, save its JSON as `%USERPROFILE%\.cricket-highlights\client_secret.json`, `pip install google-api-python-client google-auth-oauthlib`,
+  then ask Claude to sign in. Videos always go up as private. Without it, upload by hand.
+
+## Please note
+- The match footage belongs to the stream owners: ask before reposting.
+- The music is free for social media and YouTube under the Mixkit licence; do not register it with a rights service.
+- Claude cannot hear the audio, so listen to each video once before posting.

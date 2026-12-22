@@ -1,0 +1,11 @@
+{
+ "cricheroes_name": "Full Name As On CricHeroes",
+ "short_name": "NAME",
+ "shirt": "NAME 10",
+ "team": "YOUR TEAM",
+ "role": "right-arm off break, middle-order batter",
+ "colors": {"team": [20, 92, 235], "accent": [255, 132, 16], "dark": [8, 16, 44]},
+ "output_folder": "C:/Users/you/Videos/Cricket",
+ "phone_copy": false,
+ "youtube_channel_id": null
+}
