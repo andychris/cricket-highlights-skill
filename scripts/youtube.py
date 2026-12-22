@@ -35,4 +35,8 @@ q=build('youtube','v3',credentials=c).videos().insert(part='snippet,status',body
 r=None
 while r is None:_,r=q.next_chunk(num_retries=8)
 L[kind]=r['id'];json.dump(L,open(log,'w'));ok=not CHANNEL or r['snippet']['channelId']==CHANNEL
+th=f'{folder}/{name}_YOUTUBE_THUMBNAIL.jpg'
+if kind=='video' and ok and os.path.exists(th): # needs a verified channel; a refusal does not stop anything
+    try:build('youtube','v3',credentials=c).thumbnails().set(videoId=r['id'],media_body=MediaFileUpload(th,mimetype='image/jpeg')).execute();print('thumbnail set',flush=True)
+    except Exception as e:print('thumbnail not set (verify the channel, or add it in YouTube Studio):',str(e)[:150],flush=True)
 print(kind,'uploaded as',r['status']['privacyStatus'],'to',r['snippet'].get('channelTitle'),'' if ok else 'WRONG CHANNEL: tell the user',f"https://youtu.be/{r['id']}",os.path.basename(f),flush=True);sys.exit(not ok)

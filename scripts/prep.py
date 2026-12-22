@@ -81,7 +81,7 @@ def main():
             S=np.abs(np.fft.rfft(np.lib.stride_tricks.sliding_window_view(x,960)[::h][:n]*np.hanning(960)))[:,16:60];e=np.log1p(S.mean(1));z=np.maximum(0,e[2:]-e[:-2])*np.maximum(0,(e-np.convolve(e,np.ones(60)/60,'same'))[1:-1]);t=np.arange(len(z))/200-.16;T=[]
             r=subprocess.run(['ffmpeg','-v','error','-i',f'{d}/src/{k}.mp4','-vf','fps=10,crop=1000:700:600:40,scale=100:70,format=gray','-f','rawvideo','-'],capture_output=True).stdout
             g=(np.abs(np.diff(np.frombuffer(r,np.uint8).reshape(-1,70,100).astype(int),axis=0))[:,:45]>12).mean((1,2));g=np.convolve(g,np.ones(15)/15)[:len(g)]
-            z=np.log(z+.02)+np.log(np.interp(t+.3,np.arange(len(g))/10+.1,g)+.002)-((t-18)/8)**2/2;z[t<.5]=-99
+            z=np.log(z+.02)+np.log(np.interp(t+.3,np.arange(len(g))/10+.1,g)+.002)-((t-(23 if q.get('kind')=='wicket' else 18))/(10 if q.get('kind')=='wicket' else 8))**2/2;z[t<.5]=-99 # a wicket reaches the bar later
             for _ in range(4):i=z.argmax();T.append(t[i]);z[abs(t-t[i])<.6]=-99
             v=cv2.VideoCapture(f'{d}/src/{k}.mp4');row=[]
             for u in T:
@@ -97,7 +97,7 @@ def main():
         tile([(f'{a+i/fps:.2f}',f) for i,f in enumerate(sorted(glob.glob(t+'/*.png')))],f'{d}/src/{k}_sheet.png',5);shutil.rmtree(t)
     elif c=='frames':
         for q in C.get('balls',[]): # cut each clip to what the automatic edit needs
-            v=C['clips'][q['clip']];v['start']=round(max(0,q['hit']-5),2);v['dur']=round(q['hit']-v['start']+(8 if q.get('umpire') else 4.6),2)
+            v=C['clips'][q['clip']];v['start']=round(max(0,q['hit']-5),2);v['dur']=round(q['hit']-v['start']+(8 if q.get('umpire') or q.get('kind')=='wicket' else 4.6),2) # wickets: room for the celebration
         if C.get('balls'):json.dump(C,open(f'{d}/match.json','w',encoding='utf8'),indent=1,ensure_ascii=False)
         def one(kv):
             k,v=kv;o=f'{d}/fr/{k}';shutil.rmtree(o,ignore_errors=True);os.makedirs(o)

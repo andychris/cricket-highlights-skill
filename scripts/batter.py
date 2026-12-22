@@ -3,12 +3,15 @@
 #       spot (beats before the hit to freeze for the spotlight; default 4: the bowler must not hide the batter).
 # match.json also needs: "headline" (VINAY), "subline" (22 (28)  |  5 FOURS), "teams", "event", "cold" (three short texts, matched to first/last/best ball).
 # Without timeline.py the edit is auto(). For extra moments (a catch, wickets) write a timeline.py that calls these helpers and shot().
-BT=60/CFG['music']['bpm'];D={};_a=_b=0
+# Team reel ("team_reel": true): balls from `score.py pick`, boundaries of any batter (who, team score) and wickets (kind "wicket",
+#       who = bowler, card = [out batter, how, score] from the scorecard; hit, x, y = the moment of the dismissal and where it happens).
+BT=60/CFG['music']['bpm'];D={};_a=_b=0;TEAM=bool(CFG.get('team_reel'))
 for q in CFG['balls']:
     if 'hit' not in q:sys.exit(f"{q['clip']}: fill in hit, x, y in match.json (see prep.py shots)")
-    _a+=q['runs']==4;_b+=q['runs']==6;D[q['clip']]=(q['over'],q['hit'],q['x'],q['y'],q['before'],q['after'],q['runs'],_a,_b)
+    r=q.get('runs',0);_a+=r==4;_b+=r==6;D[q['clip']]=(q['over'],q['hit'],q['x'],q['y'],q.get('before'),q.get('after'),r,_a,_b)
 BALL={q['clip']:q for q in CFG['balls']}
 def sub(k):
+    if TEAM:s=f"OVER {D[k][0]}"+(f"   |   {BALL[k]['team']}" if BALL[k].get('team') else '');return s,s
     f=lambda a,b:'   |   '*(a+b>0)+'   '.join([f'{a} x 4s']*(a>0)+[f'{b} x 6s']*(b>0))
     o,_,_,_,_,_,r,a,b=D[k];return f'OVER {o}'+f(a-(r==4),b-(r==6)),f'OVER {o}'+f(a,b)
 def cams(k,pre,post):
@@ -16,7 +19,7 @@ def cams(k,pre,post):
     if V:return [(c-pre,x+25,465,523),(c-.1,x,475 if near else 370,500 if near else 420),(c+post,x,460 if near else 360,490 if near else 400)]
     return [(c-pre,960,465,1650),(c-1,x-80,440,1500),(c-.05,x-140,430 if near else 310,1130 if near else 1000),(c+post,x-140,420 if near else 300,1040 if near else 940)]
 def word(k):return (six if D[k][6]==6 else four)(1270 if V else 520,None if V else 470)
-def bg(k,at):return bug(D[k][4],D[k][5],sub(k),*((60,1420) if V else (90,850)),at)
+def bg(k,at):return bug(D[k][4],D[k][5],sub(k),*((60,1420) if V else (90,850)),at,BALL[k].get('who') if TEAM else None)
 def b(k,pre,post,extra=(),punch=.8): # live ball
     c=D[k][1];pre*=BT;post*=BT;shot(k,c-pre,c+post,cams(k,pre,post)[:-1 if extra else 9]+list(extra),hit=[pre],punch=punch,ov=[(word(k),pre,1.6),(bg(k,pre),0,99)])
 def rep(k,n,a=.5,z=.8): # slow-motion replay
@@ -48,4 +51,22 @@ def auto():
         if i==0:spot(k,3,4 if V else 5,BALL[k].get('spot',4))
         else:b(k,3 if V else 4 if full else 3,(round(6.7/BT) if u else 4 if full else 3) if V else (round(6.7/BT) if u else 6 if full else 4),u,1 if r or i==n-1 else .8 if full else .5)
         if full:rep(k,6 if V else 8)
+    ending(K[-1],12 if V else 14)
+WK=lambda k:BALL[k].get('kind')=='wicket'
+def wk(k,pre,post,punch=1): # a wicket: WICKET! on the dismissal, then the out batter's card
+    c=D[k][1];q=BALL[k];pre*=BT;post*=BT;crd=q.get('card') or [q.get('out','WICKET'),f"BOWLED BY {q.get('who','')}".strip(),q.get('team','')]
+    ov=[(burst('WICKET!',1400 if V else 780,250 if V else 230,accent=(6,)),pre,1.7),(tag(f"OVER {q['over']}"+(f"   |   {q['team']}" if q.get('team') else ''),60 if V else 90,1480 if V else 910,56 if V else 50),.25,pre-.35)]
+    if post>5*BT:ov.append((card(*[str(z).upper() for z in crd],1370 if V else 790),pre+4*BT,post-4*BT-.1))
+    shot(k,c-pre,c+post,cams(k,pre,post),hit=[pre],punch=punch,ov=ov)
+def auto_team(): # whole-team reel: every picked moment in match order; replays for wickets, sixes, the first and the last
+    K=list(D);n=len(K);best=next((k for k in reversed(K) if D[k][6]==6),None) or next((k for k in reversed(K) if WK(k)),K[-1]);col=(WHITE,WHITE,ORANGE)
+    cold([(k,t,c) for k,t,c in zip((K[0],K[n//2] if best in(K[0],K[-1]) else best,K[-1]),CFG['cold'],col)])
+    opening(best,6 if V else 8)
+    for i,k in enumerate(K):
+        full=n<=(6 if V else 10) or WK(k) or D[k][6]==6 or i in(0,n-1)
+        if WK(k):wk(k,3 if V else 4,(9 if V else 11) if full else 7)
+        else:
+            u=ump(k) if D[k][6]==6 and BALL[k].get('umpire') else ()
+            b(k,3 if V else 4,(round(6.7/BT) if u else 4) if V else (round(6.7/BT) if u else 6),u,1 if full else .6)
+        if full:rep(k,5 if V else 8)
     ending(K[-1],12 if V else 14)

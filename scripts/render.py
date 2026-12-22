@@ -1,6 +1,7 @@
 """Cricket highlight renderer. Run: python render.py <match_dir> ig|yt [t1,t2,... = stills only] [--sharp]
 match_dir holds match.json (facts, colours, clips), timeline.py (the edit; not needed for a batter with "balls", see batter.py), src/ and fr/ (made by prep.py).
 Outputs out/<ig|yt>.mp4, or out/<ig|yt>_stills.png when times are given.
+--nomusic: no song in the sound, cuts on the beat of match.json "song" (see SKILL.md); writes <ig|yt>_nomusic.*
 --sharp uses the AI-sharpened 2x frames in sr/ (run sharpen.py first) and writes <ig|yt>_sharp.*; YouTube is then 4K.
 W,H and all overlay positions stay in 1080p units; U scales them to the real output (PW,PH). See ../SKILL.md."""
 import cv2,numpy as np,sys,subprocess,wave,math,functools,json,os
@@ -9,10 +10,15 @@ SHARP='--sharp' in sys.argv
 if SHARP:sys.argv.remove('--sharp')
 AUDIO='--audio' in sys.argv # only remake out/<name>.wav, to try other music without rendering pictures again
 if AUDIO:sys.argv.remove('--audio')
+NOMUSIC='--nomusic' in sys.argv # no song in the file: cut to match.json "song" (the user adds it in Instagram/YouTube), writes out/ig_nomusic.*
+if NOMUSIC:sys.argv.remove('--nomusic')
 PART=None
 if '--part' in sys.argv:i=sys.argv.index('--part');PART=[int(x) for x in sys.argv[i+1].split('/')];del sys.argv[i:i+2];cv2.setNumThreads(4) # worker, started by the main run
 DIR=sys.argv[1];V=sys.argv[2]=='ig';STILLS=[float(x) for x in sys.argv[3].split(',')] if len(sys.argv)>3 else None
 CFG=json.load(open(f'{DIR}/match.json',encoding='utf8'));os.makedirs(f'{DIR}/out',exist_ok=True)
+if NOMUSIC:
+    if 'song' not in CFG:sys.exit('--nomusic needs "song" in match.json: {"title","artist","bpm","from"}')
+    CFG['music']=dict(CFG['song'],file=None) # timelines read the beat from CFG['music']
 W,H=(1080,1920) if V else (1920,1080); FPS=30
 K=2 if SHARP else 1;U=2 if SHARP and not V else 1;PW,PH=W*U,H*U;FR='sr' if SHARP else 'fr'
 # BLUE/ORANGE/NAVY are roles: team colour, accent, dark
@@ -120,13 +126,14 @@ def burst(L,y,sz,x0=None,accent=(),pips=0,lit=0): # big word with ring and spark
 def wicket(n,y):return burst('WICKET!',y,250 if V else 230,accent=(6,),pips=TOTALW,lit=n)
 def four(y,x=None):return burst('FOUR',y,230 if V else 210,x)
 def six(y,x=None):return burst('SIX',y,300 if V else 270,x,accent=(0,1,2))
-def bug(before,after,sub,x,y,at): # batter's running score; flips at shot time `at`. sub: text or (before,after). List it after four()/six(), which darken the picture
+def bug(before,after,sub,x,y,at,name=None): # batter's running score; flips at shot time `at`. sub: text or (before,after). List it after four()/six(), which darken the picture. name: default CFG['player']
     def o(f,t,d):
         w=600;h=104;para(f,x,y,w,h,BLUE,.95);para(f,x-9,y+h,w,48,ORANGE,.97)
         u=t-at;n=after if u>=0 else before;k=1+.55*math.exp(-u*7) if u>=0 else 1
         s=66
-        while textw(CFG['player'],s)>w-240:s-=2
-        blit(f,text(CFG['player'],s),x+18,y+h/2,1,1,'l');blit(f,text(str(n),92,ORANGE if 0<=u<.6 else WHITE),x+w-88,y+h/2+2,k)
+        nm=(name or CFG['player']).upper()
+        while textw(nm,s)>w-240:s-=2
+        blit(f,text(nm,s),x+18,y+h/2,1,1,'l');blit(f,text(str(n),92,ORANGE if 0<=u<.6 else WHITE),x+w-88,y+h/2+2,k)
         blit(f,text(sub if isinstance(sub,str) else sub[u>=0],34,NAVY,shadow=False),x+8,y+h+25,1,1,'l')
     return o
 def milestone(big,line,y,x=None): # 50 / 100 with a caption bar under it
@@ -181,6 +188,7 @@ def title(lines):
         for k in range(7):
             x=((k*.37+.1)%1)*W*1.3-W*.2+t*(160+60*(k%3));para(f,x,H*(.07+.135*k),W*.22,7,[BLUE,ORANGE][k%2],.55)
         for i,(s,y,sz,c,dl) in enumerate(lines):
+            while sz>40 and textw(s,sz)>W*.9:sz-=4 # long titles shrink to fit
             q=(t-dl)/.28
             if q>0:
                 e=back(q) if sz>150 else eo(q);blit(f,text(s,sz,c),W/2+(0 if sz>150 else (1-e)*(-1)**i*420),H*y,(.4+.6*e) if sz>150 else 1,cl(q*2))
@@ -215,7 +223,7 @@ def shot(s,a,b,cam,speed=1.,ov=(),hit=None,blur=0,trans=True,freeze=0,gain=1,pun
 _run=lambda f:exec(compile(open(f,encoding='utf8').read(),f,'exec'),globals())
 if CFG.get('balls'):_run(os.path.join(os.path.dirname(os.path.abspath(__file__)),'batter.py')) # ready-made batting edit
 if os.path.exists(f'{DIR}/timeline.py'):_run(f'{DIR}/timeline.py')
-else:auto()
+else:auto_team() if CFG.get('team_reel') else auto()
 TOTAL=now;BEAT_FROM=S[min(CFG.get('beat_from_shot',3),len(S)-1)]['t0'];print('duration',round(TOTAL,2))
 def wipe(f,p): # p -1..1, covers fully at 0
     for k,c in enumerate([ORANGE,BLUE,NAVY]):
@@ -240,7 +248,7 @@ def render(T):
     if i+1<len(S) and S[i+1]['tr'] and s['d']-t<.24:wipe(f,-(s['d']-t)/.24)
     if TOTAL-T<.35:f*=(TOTAL-T)/.35
     return np.clip(f,0,255).astype(np.uint8)
-name=sys.argv[2]+('_sharp' if SHARP else '')
+name=sys.argv[2]+('_sharp' if SHARP else '')+('_nomusic' if NOMUSIC else '')
 if STILLS:
     ims=[cv2.resize(render(t),(W//4,H//4),interpolation=cv2.INTER_AREA) for t in STILLS];c=7 if V else 4
     while len(ims)%c:ims.append(ims[0]*0)
@@ -272,14 +280,14 @@ t=tt(.22);clap=hp(lp(R.normal(0,1,len(t)),6500),1000)*np.exp(-t*20)
 t=tt(.06);hat=hp(R.normal(0,1,len(t)),7500)*np.exp(-t*75)
 for k,a,g in sfx:add({'boom':boom,'whoosh':who}[k],a,{'boom':.6,'whoosh':.22}[k]*g)
 M=CFG.get('music') # {"file","from"(second in the track where the video starts),"bpm","level"}: a licensed track instead of the generated beat
-if M:
+if M and not NOMUSIC:
     x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-ss',str(M.get('from',0)),'-i',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..',M['file']),'-t',str(TOTAL),'-ac','2','-ar',str(SR),'-f','f32le','-'],check=True,capture_output=True).stdout,np.float32).reshape(-1,2)
     x=x*(.12*M.get('level',1)/(np.sqrt((x**2).mean())+1e-5));dk=np.ones(len(x),np.float32) # dips for a moment under each impact
     for k,a,g in sfx:
         if k=='boom':u=(np.arange(len(x))-a*SR)/SR;dk*=np.where(u<0,1,1-.45*g*np.exp(-np.maximum(u,0)*3)).astype(np.float32)
     if TOTAL-len(x)/SR>.05:print('music is shorter than the video by',round(TOTAL-len(x)/SR,1),'s')
     mix*=.75;add(x*dk[:,None],0)
-bt=60/140;start=TOTAL if M else BEAT_FROM;q=0;notes=[41.2,41.2,49,36.7]
+bt=60/140;start=TOTAL if M or NOMUSIC else BEAT_FROM;q=0;notes=[41.2,41.2,49,36.7]
 while start+q*bt/2<TOTAL-1.2:
     a=start+q*bt/2;s16=q%16;add(hat,a,.06 if q%2 else .09)
     if s16 in(0,3,6,10):add(kick,a,.34)
@@ -290,10 +298,10 @@ while start+q*bt/2<TOTAL-1.2:
 mix=np.tanh(mix*1.1);fd=int(.5*SR);e=int(TOTAL*SR);mix[e-fd:e]*=np.linspace(1,0,fd)[:,None];mix=mix[:e]
 w=wave.open(f'{DIR}/out/{name}.wav','wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes((mix*32000).astype(np.int16).tobytes());w.close()
 if AUDIO:sys.exit()
-ws=[subprocess.Popen([sys.executable,__file__,DIR,sys.argv[2]]+['--sharp']*SHARP+['--part',f'{k}/{NP}'],stdout=subprocess.DEVNULL) for k in range(NP)]
+ws=[subprocess.Popen([sys.executable,__file__,DIR,sys.argv[2]]+['--sharp']*SHARP+['--nomusic']*NOMUSIC+['--part',f'{k}/{NP}'],stdout=subprocess.DEVNULL) for k in range(NP)]
 if any([w.wait() for w in ws]):sys.exit('a render part failed')
 parts=[f'{name}_part{k}.mp4' for k in range(NP)];open(f'{DIR}/out/{name}_parts.txt','w').write(''.join(f"file '{q}'\n" for q in parts))
-r=subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-i',f'{DIR}/out/{name}_parts.txt','-i',f'{DIR}/out/{name}.wav','-map','0:v','-map','1:a','-c:v','copy','-af','loudnorm=I=-14:TP=-1.5:LRA=11','-ar','48000','-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest',f'{DIR}/out/{name}.mp4']).returncode
+r=subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-i',f'{DIR}/out/{name}_parts.txt','-i',f'{DIR}/out/{name}.wav','-map','0:v','-map','1:a','-c:v','copy','-af','loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,alimiter=limit=0.84:level=disabled','-ar','48000','-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest',f'{DIR}/out/{name}.mp4']).returncode
 if r==0:
     for q in parts+[f'{name}_parts.txt']:os.remove(f'{DIR}/out/{q}')
 print('exit',r)

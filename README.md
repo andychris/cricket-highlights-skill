@@ -5,6 +5,10 @@ highlight videos of your wickets, boundaries and catches: a fast vertical Instag
 widescreen YouTube edit (about 75 s), cut on the beat of free licensed music, with your team colours.
 Optionally also AI-sharpened versions.
 
+Also: a **whole-team match reel**, a **season reel** from several matches, a **no-music version** cut to the beat of a trending song you
+name (you add the song inside Instagram or YouTube, which hold its licence), a **YouTube thumbnail** and **Reel cover**, and a small
+**WhatsApp** copy for the team group. Fifteen free tracks to pick from.
+
 Just tell Claude something like *"make highlights of my bowling from this match"* and give it the YouTube stream link and the
 CricHeroes scorecard link. The first time, it asks for your name, shirt, team and colours and saves them in `profile.json`.
 

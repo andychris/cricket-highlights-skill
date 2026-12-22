@@ -4,6 +4,8 @@
   python score.py bowl <low.mp4> <name>     every wicket while this bowler was on, with the time
   python score.py clips <low.mp4> <name> <match_dir>   the same as `bat`, and fills "clips" and "balls" in match.json
   python score.py list <low.mp4> [from to]  all bar changes
+  python score.py match <low.mp4>           every boundary and wicket of both innings, numbered (for a whole-team reel)
+  python score.py pick <low.mp4> <match_dir> 3,7,12,...   fills "clips" and "balls" in match.json with those moments (kind four/six/wicket, who)
 The bar changes 6-30 s AFTER the ball. Check the totals against the scorecard: it prints what it could not read."""
 import sys,json,subprocess,os,re,tempfile,shutil,glob
 import cv2,numpy as np
@@ -87,6 +89,41 @@ if __name__=='__main__':
     if c=='read':read(v)
     else:
         R=json.load(open(v+'.bars.json',encoding='utf8'))
+        if c in('match','pick'):
+            real=lambda o:f'{int(o[:-2])-1}.6' if o and o.endswith('.0') else o;E=[];inn=1;p=None;bat={};pr=None
+            nm=lambda s:re.sub(r'[^\w .]','',s or '').strip()
+            for r in R:
+                s=r['score']
+                if not s:continue
+                if p and s[0]<p[0]-20:inn+=1;p=None;bat={}
+                for n,x in((r['n1'],r['r1']),(r['n2'],r['r2'])):
+                    n=nm(n)
+                    if not n or not x:continue
+                    q=bat.get(n)
+                    if q and 0<x[0]-q[0]<=40 and x[0]>=q[0]:
+                        d=x[0]-q[0]
+                        if d in(4,6) and p and s[0]-p[0]>=d:E.append(dict(inn=inn,kind='six' if d==6 else 'four',over=real(r['over']),t=r['t'],who=n,before=q[0],after=x[0],score=f'{s[0]}/{s[1]}'))
+                    if not q or x[0]>=q[0]:bat[n]=x
+                if p and s[1]==p[1]+1 and 0<=s[0]-p[0]<=7:E.append(dict(inn=inn,kind='wicket',over=real(r['over']),t=r['t'],who=nm(r['bowler']),before=None,after=None,score=f'{s[0]}/{s[1]}',out_from=f"{nm(pr['n1'])} {pr['r1']}, {nm(pr['n2'])} {pr['r2']}" if pr else '',pr=pr))
+                if not p or 0<=s[1]-p[1]<=1 and s[0]>=p[0]:p=s
+                if r['n1'] and r['n2']:
+                    w=next((e for e in reversed(E) if e['kind']=='wicket' and e['inn']==inn and 'pr' in e),None)
+                    if w and w['t']<r['t']: # the out batter is the one who left the bar
+                        now_=(nm(r['n1']),nm(r['n2']));gone=[(nm(w['pr'][f'n{j}']),w['pr'][f'r{j}']) for j in(1,2) if nm(w['pr'][f'n{j}']) not in now_]
+                        if len(gone)==1:w['out']=gone[0][0];w['out_score']=f"{gone[0][1][0]} ({gone[0][1][1]})" if gone[0][1] else ''
+                        del w['pr']
+                    pr=r
+            if c=='match':
+                for i,e in enumerate(E,1):print(f"{i:3d}  inn {e['inn']}  {e['over']:>5}  {e['kind'].upper():6}  {e['who']}"+(f" {e['before']}>{e['after']}" if e['before'] is not None else f"  (bowler) out: {e.get('out','?')} {e.get('out_score','')}")+f"  team {e['score']}  bar at {e['t']}")
+                for k in(1,2):print(f'innings {k}:',sum(e['inn']==k and e['kind']=='four' for e in E),'fours,',sum(e['inn']==k and e['kind']=='six' for e in E),'sixes,',sum(e['inn']==k and e['kind']=='wicket' for e in E),'wickets - compare with the scorecard')
+            else:
+                f=sys.argv[3]+'/match.json';M=json.load(open(f,encoding='utf8'));M['clips']={};M['balls']=[]
+                for i in map(int,sys.argv[4].split(',')):
+                    e=E[i-1];k=f"{'w' if e['kind']=='wicket' else 'b'}{i:03d}";w=e['kind']=='wicket'
+                    M['clips'][k]=dict(video_at=e['t']-(45 if w else 36),length=60 if w else 27,start=0,dur=60 if w else 27)
+                    M['balls'].append(dict(clip=k,kind=e['kind'],over=e['over'],who=e['who'],before=e['before'],after=e['after'],runs={'four':4,'six':6}.get(e['kind'],0),team=e['score'],**({'card':[e.get('out','?'),'b '+e['who'],e.get('out_score','')]} if w else {}))) # check the card against the scorecard (how out)
+                json.dump(M,open(f,'w',encoding='utf8'),indent=1,ensure_ascii=False);print('wrote',len(M['balls']),'moments to',f)
+            sys.exit()
         if c=='list':
             a,b=map(float,sys.argv[3:5]) if len(sys.argv)>4 else (0,1e9)
             for r in R:

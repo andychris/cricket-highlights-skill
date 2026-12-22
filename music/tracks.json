@@ -28,6 +28,122 @@
    "first_beat": 0.091,
    "length": 102.4,
    "suits": "rock, steady drive: power hitting, team wins"
+  },
+  "head_bang.mp3": {
+   "title": "Head Bang",
+   "by": "Arulo",
+   "url": "https://assets.mixkit.co/music/357/357.mp3",
+   "bpm": 148.0,
+   "first_beat": 0.386,
+   "drop": 26.33,
+   "length": 97.3,
+   "suits": "hype trap, hard drop at 26 s: wickets, sixes"
+  },
+  "trap_electro_vibes.mp3": {
+   "title": "Trap Electro Vibes",
+   "by": "Alejandro Magaña (A. M.)",
+   "url": "https://assets.mixkit.co/music/126/126.mp3",
+   "bpm": 139.0,
+   "first_beat": 0.425,
+   "drop": 12.51,
+   "length": 115.8,
+   "suits": "electro trap, builds fast: short reels, boundaries"
+  },
+  "infected_mushroom_vibes.mp3": {
+   "title": "Infected Mushroom Vibes",
+   "by": "Alejandro Magaña (A. M.)",
+   "url": "https://assets.mixkit.co/music/136/136.mp3",
+   "bpm": 145.0,
+   "first_beat": 0.234,
+   "drop": 33.34,
+   "length": 90.5,
+   "suits": "full-on EDM from the first second, break at 21-33 s: fast all-round reels"
+  },
+  "trap.mp3": {
+   "title": "Trap",
+   "by": "Arulo",
+   "url": "https://assets.mixkit.co/music/305/305.mp3",
+   "bpm": 152.0,
+   "first_beat": 0.355,
+   "drop": 12.59,
+   "length": 107.4,
+   "suits": "trap with a quiet intro and a drop at 12.6 s: wicket bursts"
+  },
+  "india.mp3": {
+   "title": "India",
+   "by": "Arulo",
+   "url": "https://assets.mixkit.co/music/205/205.mp3",
+   "bpm": 128.0,
+   "first_beat": 0.238,
+   "drop": 30.24,
+   "length": 105.3,
+   "suits": "Indian-flavoured EDM, big drop at 30 s, quiet again 60-75 s: desi feel, team wins"
+  },
+  "games_worldbeat.mp3": {
+   "title": "Games Worldbeat",
+   "by": "Bernardo R.",
+   "url": "https://assets.mixkit.co/music/466/466.mp3",
+   "bpm": 116.0,
+   "first_beat": 0.091,
+   "length": 106.6,
+   "suits": "world percussion, even energy throughout: long innings, team reels"
+  },
+  "epical_drums_05.mp3": {
+   "title": "Epical Drums 05",
+   "by": "Grigoriy Nuzhny",
+   "url": "https://assets.mixkit.co/music/680/680.mp3",
+   "bpm": 150.05,
+   "first_beat": 0.355,
+   "drop": 64.33,
+   "length": 102.4,
+   "suits": "cinematic drums, peak at 64-80 s: five-fors, big moments"
+  },
+  "games_music.mp3": {
+   "title": "Games Music",
+   "by": "Grigoriy Nuzhny",
+   "url": "https://assets.mixkit.co/music/706/706.mp3",
+   "bpm": 140.0,
+   "first_beat": 0.405,
+   "length": 118.3,
+   "suits": "trailer music, steady with a peak at 69-84 s: season and team reels"
+  },
+  "ko.mp3": {
+   "title": "K.O.",
+   "by": "Michael Ramir C.",
+   "url": "https://assets.mixkit.co/music/1068/1068.mp3",
+   "bpm": 120.05,
+   "first_beat": 0.021,
+   "drop": 52.0,
+   "length": 101.1,
+   "suits": "sports rock, peak at 52-68 s: batting, match winners"
+  },
+  "daredevil.mp3": {
+   "title": "Daredevil",
+   "by": "Ahjay Stelino",
+   "url": "https://assets.mixkit.co/music/80/80.mp3",
+   "bpm": 170.05,
+   "first_beat": 0.06,
+   "length": 103.9,
+   "suits": "fast metal, loud throughout: power hitting, sixes"
+  },
+  "techno_fest_vibes.mp3": {
+   "title": "Techno Fest Vibes",
+   "by": "Alejandro Magaña (A. M.)",
+   "url": "https://assets.mixkit.co/music/124/124.mp3",
+   "bpm": 124.0,
+   "first_beat": 0.203,
+   "length": 133.8,
+   "suits": "steady techno, even energy, long: long YouTube edits"
+  },
+  "beating_break.mp3": {
+   "title": "Beating Break",
+   "by": "Alejandro Magaña (A. M.)",
+   "url": "https://assets.mixkit.co/music/174/174.mp3",
+   "bpm": 130.05,
+   "first_beat": 0.147,
+   "drop": 48.13,
+   "length": 107.2,
+   "suits": "breakbeat, steady, break and drop at 45-48 s: batting innings"
   }
  }
 }

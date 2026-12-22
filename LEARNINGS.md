@@ -1,6 +1,17 @@
 # Learnings (newest first)
 Add a few lines after every match: what went wrong, what worked.
 
+## No-music video, more tracks, thumbnails, WhatsApp, team and season reels
+- Song tempos on the web disagree (one ballad: 100 BPM on chord sites, 80 for a remix): say which figure was used. A slow song makes the
+  beat-counted edit long (100 BPM: 67 s instead of 45): double the tempo under about 110 BPM.
+- Two tempo methods (spectrum and autocorrelation) agreed on 12 Mixkit tracks; one was dropped because they did not (120 vs 180).
+  Mixkit has almost no Indian music: "India" (Arulo, EDM with a desi feel) is the one with energy.
+- A loud track peaked at +0.4 dB after loudnorm: render.py now ends with a limiter at -1.5 dB.
+- Score bar at a wicket: the out batter's name is gone already; take both names from the reading before, and the out one is whoever
+  is missing on the next reading. The last wicket of an innings has no next batter: take it from the scorecard.
+- The Instagram grid shows the middle 3:4 of a cover (y 240-1680 of 1920): keep the cover's text inside it.
+- A 105 s track with its drop at 30 s is too short for an 85 s YouTube season edit: finish.py flagged silence at the end.
+
 ## YouTube uploads
 - YouTube stopped a channel after about 10 uploads in one day (`uploadLimitExceeded`; the user's own uploads count too). Wait a day and run
   `youtube.py` again: it skips what is already up.

@@ -27,7 +27,7 @@ Team-mates and other teams: check the scorecard. Two players can have similar na
    `S/score.py bat low.mp4 <name>` or `bowl low.mp4 <name>`: over, score before>after, time. Totals must equal the scorecard.
    "look closer" = a single was scored in the same update: split it by hand. A no-ball keeps the old over number (7.3 is really 7.4).
    One `read` serves every player of the match.
-3. **Match folder.** New folder in the scratchpad with `examples/template.json` as `match.json`; fill it only with scorecard facts, pick the music.
+3. **Match folder.** New working folder in the scratchpad (finish.py keeps a slim copy next to the videos) with `examples/template.json` as `match.json`; fill it only with scorecard facts, pick the music.
 
 **Batter**
 4. `S/score.py clips low.mp4 <name> <dir>`, `S/prep.py grab <dir>`, `S/prep.py shots <dir>`; view `src/shots.png` (6 balls a picture): one frame per
@@ -43,10 +43,32 @@ Team-mates and other teams: check the scorecard. Two players can have similar na
 5. Copy `timeline.py` from `examples/bowler-2-for-3` (all on the beat) and change the moments.
    `shot(clip, from, to, camera_keys, speed, ov=[(overlay, start, dur)], hit=[...])`; camera keys are (source second, centre x, centre y, crop width).
 
+**Whole team** (when the user asks for the team's match highlights, not one player)
+4. `S/score.py match low.mp4`: every boundary and wicket of both innings, numbered, with the out batter (the last wicket of an innings
+   shows `?`: take it from the scorecard). Compare the totals with the scorecard. Pick about 8 moments (about 50 s on Instagram): the team's
+   best boundaries spread over the batters, sixes and milestones, and its wickets, most of all the key ones.
+   match.json: `"team_reel": true`, `player` = team name, `figures` = the team's total, `figures_line` (opponents' score, result), `rows` = three
+   top performers, `headline` / `subline` / `teams` / `event` / `cold` for the title and cold open.
+5. `S/score.py pick low.mp4 <dir> 3,9,20,...`, then `grab`, `shots` (wickets get guesses too), `hits` (a wicket: the moment of the ball
+   and where the batter stands), `frames`. Check each ball: `who` short and right (e.g. `NAME #10`), wicket `card` [batter, how out from
+   the scorecard, score], `team` as text with the team name when bowling (`AWAY XI 38/5`). No timeline.py needed: `batter.py` builds it.
+
+**Season or compilation** (best moments from several matches)
+4. Every finished match leaves a slim copy of its edit in `<videos folder>/_edit/<Name_figures>` (clips, sound, match.json; made by
+   `finish.py`). `S/season.py <dir> <edit> <edit> ...` takes every moment with a hit (batting and team edits); for a bowling edit name its
+   moments: `<edit>:w1=25.8,1000,380,wicket:w2=...` (hit as in its timeline.py). Each moment shows its match (`team`, e.g. `v AWAY XI  |  1 NOV`).
+5. Fill in what it lists (title, cold open, end card rows, wicket cards, labels it could not find), pick music long enough for the
+   YouTube edit (`from` + about 85 s), then `prep.py frames`, stills, finish. Short title words: long ones shrink.
+
 **Both**
 6. **Stills.** `S/render.py <dir> ig 1,4,8,...` and `yt`, about 10 times, one look each: the player, the ball and the words must be clear and true.
+6b. **Thumbnail and cover.** `S/thumb.py <dir> <clip> <second> <x> <y> [width]` with the best moment (a celebration or appeal facing the
+   camera, player in source pixels; width 900-1000 = close). One look at `out/thumb_yt.jpg` and `out/cover_ig.jpg`: the player clear of the
+   text. `finish.py` saves them as `<Name_figures>_YOUTUBE_THUMBNAIL.jpg` / `_INSTAGRAM_COVER.jpg`; `youtube.py` sets the thumbnail (needs a
+   verified channel), the cover the user picks in Instagram (Edit cover > Add from camera roll).
 7. **Finish.** In the background: `S/finish.py <dir> <Name_figures> "<output_folder>/<Teams> <date>"` (from profile.json), `--phone` if `phone_copy``.
-   Sharpens, renders all four, checks size, sound, black and silence, saves without overwriting, and copies to the phone if the user asked for that and it is connected
+   Sharpens, renders all four, checks size, sound, black and silence, saves without overwriting, adds `<Name_figures>_WHATSAPP.mp4`
+   (720p, under 15 MB, from the Reel: tell the user to send it with HD on) and the thumbnail and cover, and copies to the phone if the user asked for that and it is connected
    (check the phone is free first). Look once at `out/check.png`. If the phone was away, run it again: it only copies.
    One job at a time: memory. Tell the user the sharpening gain is modest and 4K is enlarged from the 1080p stream.
 
@@ -56,6 +78,20 @@ Team-mates and other teams: check the scorecard. Two players can have similar na
 9. **YouTube, optional, only when the user asks for that video.** If they set it up (README), `S/youtube.py <folder> <Name_figures> short` and
    `video` upload as PRIVATE with the texts from that file. Not signed in: `youtube.py signin` in the background; the user signs in.
    Not set up: they upload by hand. Making it public is the user's decision, each time.
+
+## No-music video: only when the user asks and names a song
+For a trending song the user adds in Instagram or YouTube (both apps hold the licence; never download the song or put it in the file).
+Make ONLY this one vertical video: no music versions, no YouTube widescreen, no sharpened copies. Same file for the Reel and the Short.
+1. Steps 1-6 as usual (a match already edited: reuse its folder).
+2. Look the song up on the web: tempo (BPM) and where the part the user wants starts (chorus, hook or drop, as m:ss). Sources often
+   disagree: take the most cited, say which, and ask for the part if they did not say. Into match.json:
+   `"song": {"title": ..., "artist": ..., "bpm": ..., "start_in_app": "0:41"}`.
+3. Length: aim for at most 60 s (YouTube Shorts songs are mostly capped at 60 s, Instagram about 90 s). The edit is counted in beats, so a
+   slow song makes it long: under about 110 BPM put double the tempo in `bpm` (cuts on every half-beat, still on the beat).
+4. `S/finish.py <dir> <Name_figures> "<folder>" --only ig_nomusic` -> `<Name_figures>_REEL_AND_SHORT_NO_MUSIC.mp4`, with bat, crowd and
+   whooshes only (spotlight freezes are quiet). Every cut is on the song's beat counted from the start of the video.
+5. Tell the user: in the app pick the song, set its start to `start_in_app`, and nudge it if the cuts feel early or late (the tempo is
+   from the web, and the beat may not sit exactly on that second). Turn the original sound down to taste. Descriptions: as step 8 but name no music.
 
 ## House style
 - Two different edits: Instagram 9:16 about 45 s, fast; YouTube 16:9 about 75 s, longer run-ups,
