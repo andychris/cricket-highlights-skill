@@ -90,7 +90,7 @@ if __name__=='__main__':
     else:
         R=json.load(open(v+'.bars.json',encoding='utf8'))
         if c in('match','pick'):
-            real=lambda o:f'{int(o[:-2])-1}.6' if o and o.endswith('.0') else o;E=[];inn=1;p=None;bat={};pr=None
+            real=lambda o:f'{int(o[:-2])-1}.6' if o and o.endswith('.0') else o or '?';E=[];inn=1;p=None;bat={};pr=None
             nm=lambda s:re.sub(r'[^\w .]','',s or '').strip()
             for r in R:
                 s=r['score']
@@ -129,7 +129,7 @@ if __name__=='__main__':
             for r in R:
                 if a<=r['t']<=b:print(r['t'],r['over'],r['score'],'|',r['n1'],r['r1'],'|',r['n2'],r['r2'],'|',r['bowler'])
         else:
-            real=lambda o:f'{int(o[:-2])-1}.6' if o and o.endswith('.0') else o # the bar shows 8.0 after ball 7.6
+            real=lambda o:f'{int(o[:-2])-1}.6' if o and o.endswith('.0') else o or '?' # the bar shows 8.0 after ball 7.6
             who=re.sub(r'\W','',sys.argv[3].lower());has=lambda n:who in re.sub(r'\W','',n.lower());p=None;tot=[0,0];Q=[]
             for r in R:
                 if c!='bowl':

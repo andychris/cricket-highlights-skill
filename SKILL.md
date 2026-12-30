@@ -26,6 +26,7 @@ Team-mates and other teams: check the scorecard. Two players can have similar na
 2. **Score as text.** `S/prep.py low <url> low.mp4` once per match (3 min), `S/score.py read low.mp4` (40 s), then
    `S/score.py bat low.mp4 <name>` or `bowl low.mp4 <name>`: over, score before>after, time. Totals must equal the scorecard.
    "look closer" = a single was scored in the same update: split it by hand. A no-ball keeps the old over number (7.3 is really 7.4).
+   An over shown as `?` could not be read: take it from the ball list (`/commentary`) and correct it in match.json.
    One `read` serves every player of the match.
 3. **Match folder.** New working folder in the scratchpad (finish.py keeps a slim copy next to the videos) with `examples/template.json` as `match.json`; fill it only with scorecard facts, pick the music.
 
