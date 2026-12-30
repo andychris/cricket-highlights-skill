@@ -9,6 +9,12 @@ Also: a **whole-team match reel**, a **season reel** from several matches, a **n
 name (you add the song inside Instagram or YouTube, which hold its licence), a **YouTube thumbnail** and **Reel cover**, and a small
 **WhatsApp** copy for the team group. Fifteen free tracks to pick from.
 
+**TV looks**: `neon` (default), `night`, `clean` or `classic`, with ready-made colour sets or your own. The score bar shows the team badge, balls
+faced, this over ball by ball, runs needed and strike rate, all read from the stream's own score bar.
+
+**Commentary and crowd (optional)**: seven original AI commentators, made from written descriptions (not copies of real people), and crowd sounds.
+Also a **full-match video** for YouTube with toss, teams, innings break and result cards.
+
 Just tell Claude something like *"make highlights of my bowling from this match"* and give it the YouTube stream link and the
 CricHeroes scorecard link. The first time, it asks for your name, shirt, team and colours and saves them in `profile.json`.
 
@@ -24,7 +30,7 @@ CricHeroes scorecard link. The first time, it asks for your name, shirt, team an
    ```
    git clone https://github.com/andychris/cricket-highlights-skill "%USERPROFILE%\.claude\skills\cricket-highlights"
    ```
-3. Download the music (free [Mixkit](https://mixkit.co/license/#musicFree) tracks; the files are not kept in this repo):
+3. Download the music and crowd sounds (free [Mixkit](https://mixkit.co/license/#musicFree) tracks; the files are not kept in this repo):
    `python "%USERPROFILE%\.claude\skills\cricket-highlights\scripts\get_music.py"`
 4. Restart Claude Code. It reads scorecards through Chrome, so install [Claude in Chrome](https://claude.com/chrome) too.
 
@@ -33,6 +39,8 @@ Update later with `git pull` in that folder.
 ### Optional
 - **AI sharpening**: an NVIDIA GPU, `torch` with CUDA, and the two model files named at the top of `scripts/sharpen.py`
   in `%USERPROFILE%\.cache\realesrgan`. Without it you get the two standard videos.
+- **Commentary voices**: `python scripts/commentary.py setup` (free, offline, about 15 GB; an NVIDIA GPU with 8 GB). On a smaller PC
+  `commentary.py setup kokoro` (350 MB) and `"voice": "am_fenrir"`. Say in the video description that the commentary is an AI voice.
 - **Copy to an Android phone**: `adb` on PATH and USB debugging on; set `"phone_copy": true` in `profile.json`.
 - **Upload to YouTube from Claude**: create a Google Cloud project, enable *YouTube Data API v3*, make an OAuth client of type
   *Desktop app*, save its JSON as `%USERPROFILE%\.cricket-highlights\client_secret.json`, `pip install google-api-python-client google-auth-oauthlib`,

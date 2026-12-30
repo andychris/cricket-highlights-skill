@@ -3,6 +3,7 @@
   python score.py bat  <low.mp4> <name>     every FOUR/SIX of a batter: over, score before>after, time the bar changed
   python score.py bowl <low.mp4> <name>     every wicket while this bowler was on, with the time
   python score.py clips <low.mp4> <name> <match_dir>   the same as `bat`, and fills "clips" and "balls" in match.json
+  python score.py facts <low.mp4> <match_dir>   score-bar facts for every ball: faced, team score, this over, runs needed (clips and pick do it too)
   python score.py list <low.mp4> [from to]  all bar changes
   python score.py match <low.mp4>           every boundary and wicket of both innings, numbered (for a whole-team reel)
   python score.py pick <low.mp4> <match_dir> 3,7,12,...   fills "clips" and "balls" in match.json with those moments (kind four/six/wicket, who)
@@ -84,11 +85,40 @@ def read(v):
     for r in R:r['over']='%d.%d'%tuple(r['over']) if r['over'] else None
     json.dump(R,open(v+'.bars.json','w',encoding='utf8'));print(len(R),'bars;','unread: '+', '.join(f"{k} {sum(r[k] is None for r in R)}" for k in('r1','r2','score','over')))
     return R
+def facts(R,M): # what the bar showed just BEFORE each ball; a fact that does not add up is left out. Runs needed: put "overs": 30 in match.json ("target" if it was not first innings + 1)
+    cut=next((i for i in range(1,len(R)) if R[i]['score'] and re.match(r'0\.',R[i]['over'] or '') and any(p['score'] and R[i]['score'][0]<p['score'][0]-20 for p in R[max(0,i-3):i])),len(R))
+    bn=lambda r:int(r['over'].split('.')[0])*6+int(r['over'][-1]) if r['over'] else None;got=dict.fromkeys(('faced','score','over_balls','need'),0);clean=lambda n:re.sub(r'\W','',n or '').lower()
+    first=[r['score'][0] for r in R[:cut] if r['score']][-3:];target=M.get('target') or (max(first)+1 if first and cut<len(R) and max(first)-min(first)<=20 else None)
+    for q in M['balls']:
+        w=q.get('kind')=='wicket';t=q.get('bar') or M['clips'][q['clip']]['video_at']+(45 if w else 36);i=next((i for i,r in enumerate(R) if r['t']==t),None)
+        if i is None:continue
+        for k in got:q.pop(k,None)
+        r=R[i];run=q.get('runs') or 0;b=bn(r);s=r['score'];q['bar']=t
+        x=next((v for v in(r['r1'],r['r2']) if v and q.get('after') is not None and v[0]==q['after']),None)
+        if x and x[1]:q['faced']=x[1]-1
+        if not s or not b:continue
+        s0=[s[0]-run,s[1]-w];p=R[i-1] if i else None
+        if p and p['score']==s0 and bn(p)==b-1:q['score']='%d/%d'%tuple(s0) # one legal ball since the last bar, runs agree
+        if 'score' not in q:continue
+        o=(b-1)//6*6;D=[];j=i-1 # walk back to the start of the over, one legal ball at a time
+        while j>=0 and bn(R[j]) is not None and bn(R[j])>o:
+            a,z=R[j-1] if j else None,R[j]
+            if not a or not a['score'] or not z['score'] or bn(a)!=bn(z)-1:D=None;break
+            ds,dw=z['score'][0]-a['score'][0],z['score'][1]-a['score'][1]
+            if not 0<=ds<=6 or dw not in(0,1):D=None;break
+            D.insert(0,'W' if dw else str(ds));j-=1
+        if D is not None and len(D)==b-1-o and j>=0 and bn(R[j])==o or b==1:q['over_balls']=D or []
+        if i>=cut and target and M.get('overs') and target>s0[0]:q['need']=[target-s0[0],M['overs']*6-b+1]
+    for q in M['balls']:
+        for k in got:got[k]+=k in q
+    print('score-bar facts:',', '.join(f'{k} {n}/{len(M["balls"])}' for k,n in got.items()),'- missing ones are not shown'+('' if M.get('overs') else '; for runs needed put "overs" in match.json'))
 if __name__=='__main__':
     c,v=sys.argv[1:3]
     if c=='read':read(v)
     else:
         R=json.load(open(v+'.bars.json',encoding='utf8'))
+        if c=='facts':
+            f=sys.argv[3]+'/match.json';M=json.load(open(f,encoding='utf8'));facts(R,M);json.dump(M,open(f,'w',encoding='utf8'),indent=1,ensure_ascii=False);sys.exit()
         if c in('match','pick'):
             real=lambda o:f'{int(o[:-2])-1}.6' if o and o.endswith('.0') else o or '?';E=[];inn=1;p=None;bat={};pr=None
             nm=lambda s:re.sub(r'[^\w .]','',s or '').strip()
@@ -116,15 +146,15 @@ if __name__=='__main__':
                         del w['pr']
                     pr=r
             if c=='match':
-                for i,e in enumerate(E,1):print(f"{i:3d}  inn {e['inn']}  {e['over']:>5}  {e['kind'].upper():6}  {e['who']}"+(f" {e['before']}>{e['after']}" if e['before'] is not None else f"  (bowler) out: {e.get('out','?')} {e.get('out_score','')}")+f"  team {e['score']}  bar at {e['t']}")
+                for i,e in enumerate(E,1):print(f"{i:3d}  inn {e['inn']}  {e['over'] or '?':>5}  {e['kind'].upper():6}  {e['who']}"+(f" {e['before']}>{e['after']}" if e['before'] is not None else f"  (bowler) out: {e.get('out','?')} {e.get('out_score','')}")+f"  team {e['score']}  bar at {e['t']}")
                 for k in range(1,inn+1):print(f'innings {k}:',sum(e['inn']==k and e['kind']=='four' for e in E),'fours,',sum(e['inn']==k and e['kind']=='six' for e in E),'sixes,',sum(e['inn']==k and e['kind']=='wicket' for e in E),'wickets - compare with the scorecard')
             else:
                 f=sys.argv[3]+'/match.json';M=json.load(open(f,encoding='utf8'));M['clips']={};M['balls']=[]
                 for i in map(int,sys.argv[4].split(',')):
                     e=E[i-1];k=f"{'w' if e['kind']=='wicket' else 'b'}{i:03d}";w=e['kind']=='wicket'
                     M['clips'][k]=dict(video_at=e['t']-(45 if w else 36),length=60 if w else 27,start=0,dur=60 if w else 27)
-                    M['balls'].append(dict(clip=k,kind=e['kind'],over=e['over'],who=e['who'],before=e['before'],after=e['after'],runs={'four':4,'six':6}.get(e['kind'],0),team=e['score'],**({'card':[e.get('out','?'),'b '+e['who'],e.get('out_score','')]} if w else {}))) # check the card against the scorecard (how out)
-                json.dump(M,open(f,'w',encoding='utf8'),indent=1,ensure_ascii=False);print('wrote',len(M['balls']),'moments to',f)
+                    M['balls'].append(dict(clip=k,inn=e['inn'],bar=e['t'],kind=e['kind'],over=e['over'],who=e['who'],before=e['before'],after=e['after'],runs={'four':4,'six':6}.get(e['kind'],0),team=e['score'],**({'card':[e.get('out','?'),'b '+e['who'],e.get('out_score','')]} if w else {}))) # check the card against the scorecard (how out)
+                facts(R,M);json.dump(M,open(f,'w',encoding='utf8'),indent=1,ensure_ascii=False);print('wrote',len(M['balls']),'moments to',f)
             sys.exit()
         if c=='list':
             a,b=map(float,sys.argv[3:5]) if len(sys.argv)>4 else (0,1e9)
@@ -147,5 +177,5 @@ if __name__=='__main__':
             if c=='clips':
                 f=sys.argv[4]+'/match.json';M=json.load(open(f,encoding='utf8'));M['clips']={};M['balls']=[]
                 for i,(o,a,b,t) in enumerate(Q,1):
-                    M['clips'][f'b{i:02d}']=dict(video_at=t-36,length=27,start=0,dur=27);M['balls'].append(dict(clip=f'b{i:02d}',over=o,before=a,after=b,runs=6 if b-a==6 else 4))
-                json.dump(M,open(f,'w',encoding='utf8'),indent=1,ensure_ascii=False);print('wrote',len(Q),'balls to',f)
+                    M['clips'][f'b{i:02d}']=dict(video_at=t-36,length=27,start=0,dur=27);M['balls'].append(dict(clip=f'b{i:02d}',bar=t,over=o,before=a,after=b,runs=6 if b-a==6 else 4))
+                facts(R,M);json.dump(M,open(f,'w',encoding='utf8'),indent=1,ensure_ascii=False);print('wrote',len(Q),'balls to',f)

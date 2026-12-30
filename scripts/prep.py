@@ -25,6 +25,18 @@ def tile(items,out,cols,per=30):
             x,y=w*(i%cols),h*(i//cols);S.paste(im,(x,y));d=ImageDraw.Draw(S);d.rectangle((x,y,x+16*len(l)+8,y+32),fill='black');d.text((x+4,y+2),l,font=F,fill='yellow')
         n=out if p==0 else out.replace('.png',f'_{p//per+1}.png');S.save(n);made.append(n)
     print('\n'.join(made))
+def badges(d): # round team badges from the stream's score bar -> badges/<clip>.png: left = batting side, right = bowling side (for a wicket)
+    C=json.load(open(f'{d}/match.json',encoding='utf8'));K={q['clip']:q.get('kind') for q in C.get('balls',[])};os.makedirs(f'{d}/badges',exist_ok=True);n=0
+    for k,v in C['clips'].items():
+        o=f'{d}/badges/{k}.png'
+        if os.path.exists(o):n+=1;continue
+        for s in(.5,.3,.7,.95): # a moment when the bar is there (white name box)
+            f=f'{d}/badges/_bar.png';subprocess.run([*FF,'-ss',str(s if s==.5 else v.get('length',27)*s),'-i',f'{d}/src/{k}.mp4','-frames:v','1','-vf','crop=1920:144:0:936',f])
+            if not os.path.exists(f):continue
+            im=Image.open(f).convert('RGB');os.remove(f);w=im.crop((150,10,500,100)).convert('L').resize((35,9))
+            if im.size!=(1920,144) or sum(p>215 for p in w.tobytes())<150:continue
+            x=1790 if K.get(k,'wicket')=='wicket' else 0;b=im.crop((x,0,x+130,130)).resize((520,520),Image.LANCZOS);m=Image.new('L',(520,520),0);ImageDraw.Draw(m).ellipse((8,4,508,504),fill=255);b.putalpha(m);b.save(o);n+=1;break
+    print('team badges',n,'of',len(C['clips']))
 def main():
     c=sys.argv[1]
     if c=='locate':
@@ -96,6 +108,7 @@ def main():
         run(*FF,'-ss',a,'-i',f'{d}/src/{k}.mp4','-t',b-a,'-vf',f'fps={fps},scale=480:-1',f'{t}/%04d.png')
         tile([(f'{a+i/fps:.2f}',f) for i,f in enumerate(sorted(glob.glob(t+'/*.png')))],f'{d}/src/{k}_sheet.png',5);shutil.rmtree(t)
     elif c=='frames':
+        badges(sys.argv[2])
         for q in C.get('balls',[]): # cut each clip to what the automatic edit needs
             v=C['clips'][q['clip']];v['start']=round(max(0,q['hit']-5),2);v['dur']=round(q['hit']-v['start']+(8 if q.get('umpire') or q.get('kind')=='wicket' else 4.6),2) # wickets: room for the celebration
         if C.get('balls'):json.dump(C,open(f'{d}/match.json','w',encoding='utf8'),indent=1,ensure_ascii=False)

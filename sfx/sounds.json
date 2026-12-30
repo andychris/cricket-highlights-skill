@@ -1,0 +1,40 @@
+{
+ "licence": "Mixkit Sound Effects Free License (mixkit.co/license/#sfxFree), read 2026-12-30: free for commercial and personal projects incl. YouTube and social media, no credit needed. Files are not kept in git: get_music.py downloads them.",
+ "sounds": {
+  "four_a.mp3": {
+   "title": "Male crowd cheering short",
+   "url": "https://assets.mixkit.co/active_storage/sfx/459/459-preview.mp3",
+   "use": "four"
+  },
+  "four_b.mp3": {
+   "title": "Medium size crowd applause",
+   "url": "https://assets.mixkit.co/active_storage/sfx/485/485-preview.mp3",
+   "use": "four"
+  },
+  "six_a.mp3": {
+   "title": "Cheering crowd loud whistle",
+   "url": "https://assets.mixkit.co/active_storage/sfx/610/610-preview.mp3",
+   "use": "six"
+  },
+  "six_b.mp3": {
+   "title": "Stadium joy shouting crowd",
+   "url": "https://assets.mixkit.co/active_storage/sfx/3022/3022-preview.mp3",
+   "use": "six"
+  },
+  "wicket_a.mp3": {
+   "title": "Small crowd ovation",
+   "url": "https://assets.mixkit.co/active_storage/sfx/437/437-preview.mp3",
+   "use": "wicket"
+  },
+  "wicket_b.mp3": {
+   "title": "Crowd yelling at stadium",
+   "url": "https://assets.mixkit.co/active_storage/sfx/2110/2110-preview.mp3",
+   "use": "wicket"
+  },
+  "win_a.mp3": {
+   "title": "Huge crowd cheering victory",
+   "url": "https://assets.mixkit.co/active_storage/sfx/462/462-preview.mp3",
+   "use": "win"
+  }
+ }
+}

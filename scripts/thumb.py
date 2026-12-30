@@ -5,9 +5,12 @@
 Uses the sharpened frame from sr/ when there is one. Text from match.json: player, figures, figures_line, teams or role, event.
 Writes out/thumb_yt.jpg (under 2 MB, as YouTube wants) and out/cover_ig.jpg."""
 import sys,os,json,cv2,numpy as np
+import palettes
 from PIL import Image,ImageDraw,ImageFont
 d,clip,sec,x,y=sys.argv[1],sys.argv[2],float(sys.argv[3]),float(sys.argv[4]),float(sys.argv[5]);WID=float(sys.argv[6]) if len(sys.argv)>6 else 1000
 C=json.load(open(f'{d}/match.json',encoding='utf8'));T,A,N=[tuple(C['colors'][k]) for k in('team','accent','dark')];WH=(255,255,255)
+p=palettes.palette(C) or (palettes.P['lime'] if palettes.style(C)=='neon' else None) # the colours of the video's look
+if p:A,T,N=p[0],p[1],p[4]
 i=int(round((sec-C['clips'][clip]['start'])*30));k=2 if os.path.exists(f'{d}/sr/{clip}/{i:05d}.jpg') else 1
 img=cv2.imread(f"{d}/{'sr' if k==2 else 'fr'}/{clip}/{i:05d}.jpg")
 if img is None:sys.exit(f'no frame {i} in fr/{clip}: second {sec} is outside the clip')

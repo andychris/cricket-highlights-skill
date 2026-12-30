@@ -21,6 +21,10 @@
    44
   ]
  },
+ "style": "neon",
+ "brand": "YOUR CHANNEL",
+ "short": "HOME",
+ "overs": 20,
  "crop_h": 936,
  "player": "BATTER",
  "role": "HOME XI",

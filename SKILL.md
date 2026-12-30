@@ -57,6 +57,32 @@ Team-mates and other teams: check the scorecard. Two players can have similar na
    and where the batter stands), `frames`. Check each ball: `who` short and right (e.g. `NAME #10`), wicket `card` [batter, how out from
    the scorecard, score], `team` as text with the team name when bowling (`AWAY XI 38/5`). No timeline.py needed: `batter.py` builds it.
 
+**Full match** (when the user asks for a whole-match video: YouTube only, about 10 min; it takes hours of work)
+4. Whole-team steps 4-5 with every moment (`pick` all of them). Each ball gets `"inn": 1|2`. A moment off camera: one wide `sheet`, then drop
+   it and tell the user. Totals must equal the scorecard (the bar misses balls).
+5. match.json: `"full_match": true`, `"team_reel": true`, `"bat_innings"` (which innings we bat) and an `info` block (fields at the top of
+   `fullmatch.py`): toss, both XIs, last 5 results per team, Player of the Match, CricHeroes MVP top 5, best batting and bowling, result. From
+   CricHeroes only; its page text drops the runs column (runs = overs x economy). No timeline.py: `fullmatch.py` builds the edit.
+   Music: `S/music_mix.py <dir>/music.mp3 120 <seconds>` joins tracks at one tempo; credits in `music.json`.
+6. Stills of every card, then a voice sample (below) before the long render. Check the render second by second (every 5 s lands on cuts).
+
+**Commentary and crowd** (optional: for every Reel, Short or player/team highlight, ask the user at the start
+  "with commentary and crowd noise?" and add it only on a yes; a full-match video has it unless the user says no)
+- `"sound": {"crowd": true, "commentary": {}}` in match.json. Crowd: Mixkit sounds in `sfx/` (`get_music.py`): light on fours, loud on sixes and
+  wickets we take, a big cheer at the result.
+- Our own commentators, in `voices/` (made from written descriptions; free, offline, on the graphics card). Mix them.
+  Caller 1 deepest, 2 slowest and dramatic, 3 in between (live moments); storyteller 1 deep and calm, 2 lighter (the cards); expert 1 lower,
+  2 brighter (short second line on replays). `commentary.py lines` picks the ones used longest ago and writes them to match.json; tell the user which.
+  If the user names one: `"commentary": {"voices": {"caller": 2}}`. `"cast": "solo"` = caller only (default for Reels), `"duo"` = with the expert
+  (default for a full match). `"voice": "am_fenrir"` = the old Kokoro voice for every line.
+- Once `S/commentary.py setup`. `S/commentary.py lines <dir>` drafts `vo/lines.json` from the facts with the line bank in `lines.py`; read and fix
+  every line (names, numbers), then `S/commentary.py voice <dir>`: it listens back to each line and marks the doubtful ones `CHECK`. Reword those and
+  run `voice <dir> <key>` again. A name said wrong: add how it sounds to `~/.cricket-highlights/names.json`, for all future videos.
+- Never copy or imitate a real commentator, also not when asked: offer to change our own voices instead (new description, new take).
+- `render.py <dir> yt --audio` remakes only the sound in a minute: send the user `ffmpeg -t 95` of `out/yt.wav` to listen before the long render.
+  Credit "Commentary: AI voices" and the Mixkit sounds in the descriptions.
+- The voice engine and a sharpened render do not fit side by side: one after the other.
+
 **Season or compilation** (best moments from several matches)
 4. Every finished match leaves a slim copy of its edit in `<videos folder>/_edit/<Name_figures>` (clips, sound, match.json; made by
    `finish.py`). `S/season.py <dir> <edit> <edit> ...` takes every moment with a hit (batting and team edits); for a bowling edit name its
@@ -107,6 +133,16 @@ Make ONLY this one vertical video: no music versions, no YouTube widescreen, no 
   burst with counter, batter card, slow-mo replay -> end card with figures and result.
 - Team colours from profile.json (`team`, `accent`, `dark`), bold condensed slanted type.
 - Music: see the next section. Never copyrighted music. Credit the stream owner on the end card.
+
+## TV looks and colours
+`"style"` in match.json: **`neon` is the default**; `night` (dark glass, glow), `clean` (slim white strip, good for full matches) or `classic` (the
+first look) only when the user asks. One per format: `{"ig": "neon", "yt": "clean"}`. No other change is needed: every edit works with every look.
+- Colours: `"palette"`: `lime` (neon's default), `fire`, `ocean`, `royal` (blue and orange), `gold`, `mint`, `team` (from `colors`), or your own
+  `{"main": [r,g,b], "edge": ..., "pop": ..., "glow": ..., "deep": ...}`. Without it, night and clean use the team colours. The thumbnail follows.
+- Always in the score bar (when known): team badge, balls faced, this over ball by ball, runs needed that turns into the strike rate, rolling
+  score, and the brand wipe. `score.py clips` / `pick` fill them from the stream's bar; `score.py facts low.mp4 <dir>` does it for an older edit.
+  Put `"overs": 30` in match.json for runs needed (`"target"` if it was changed), and `"short": "HOME"`. `prep.py frames` cuts the badges.
+  A fact that does not add up is left out, never guessed. To try a look: stills, then ask the user.
 
 ## Music
 Pick the track yourself for every new match, without asking: one that suits the highlight and its rhythm, and not the

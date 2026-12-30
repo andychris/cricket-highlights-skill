@@ -6,6 +6,7 @@ Outputs out/<ig|yt>.mp4, or out/<ig|yt>_stills.png when times are given.
 W,H and all overlay positions stay in 1080p units; U scales them to the real output (PW,PH). See ../SKILL.md."""
 import cv2,numpy as np,sys,subprocess,wave,math,functools,json,os
 from PIL import Image,ImageDraw,ImageFont
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import palettes
 SHARP='--sharp' in sys.argv
 if SHARP:sys.argv.remove('--sharp')
 AUDIO='--audio' in sys.argv # only remake out/<name>.wav, to try other music without rendering pictures again
@@ -126,7 +127,7 @@ def burst(L,y,sz,x0=None,accent=(),pips=0,lit=0): # big word with ring and spark
 def wicket(n,y):return burst('WICKET!',y,250 if V else 230,accent=(6,),pips=TOTALW,lit=n)
 def four(y,x=None):return burst('FOUR',y,230 if V else 210,x)
 def six(y,x=None):return burst('SIX',y,300 if V else 270,x,accent=(0,1,2))
-def bug(before,after,sub,x,y,at,name=None): # batter's running score; flips at shot time `at`. sub: text or (before,after). List it after four()/six(), which darken the picture. name: default CFG['player']
+def bug(before,after,sub,x,y,at,name=None,info=None): # batter's running score; flips at shot time `at`. sub: text or (before,after). List it after four()/six(), which darken the picture. name: default CFG['player']
     def o(f,t,d):
         w=600;h=104;para(f,x,y,w,h,BLUE,.95);para(f,x-9,y+h,w,48,ORANGE,.97)
         u=t-at;n=after if u>=0 else before;k=1+.55*math.exp(-u*7) if u>=0 else 1
@@ -210,6 +211,9 @@ def endcard(f,t,d):
     ln(CFG['result'],.72 if V else .865,50,WHITE,1.3)
     ln(CFG['scores'],.755 if V else .915,42,(170,195,255),1.45)
     ln(CFG['credit'],.79 if V else .958,30,(190,195,210),1.6)
+def wipe(f,p): # p -1..1, covers fully at 0
+    for k,c in enumerate([ORANGE,BLUE,NAVY]):
+        w=W*1.5;x=-W*.25+(p*(1.0+.18*(k if p<0 else 2-k)))*W*1.75;para(f,x-H*.09,0,w,H,c,1)
 # ---------- timeline
 S=[];sfx=[];now=0.
 def shot(s,a,b,cam,speed=1.,ov=(),hit=None,blur=0,trans=True,freeze=0,gain=1,punch=1):
@@ -221,13 +225,14 @@ def shot(s,a,b,cam,speed=1.,ov=(),hit=None,blur=0,trans=True,freeze=0,gain=1,pun
     if trans and now>0:sfx.append(('whoosh',now-.22,1))
     now+=d
 _run=lambda f:exec(compile(open(f,encoding='utf8').read(),f,'exec'),globals())
+TEAM=bool(CFG.get('team_reel'))
+STY=palettes.style(CFG,sys.argv[2])
+if STY!='classic':_run(os.path.join(os.path.dirname(os.path.abspath(__file__)),'styles.py')) # TV look: neon (default), night or clean; "classic" is the first look
 if CFG.get('balls'):_run(os.path.join(os.path.dirname(os.path.abspath(__file__)),'batter.py')) # ready-made batting edit
 if os.path.exists(f'{DIR}/timeline.py'):_run(f'{DIR}/timeline.py')
+elif CFG.get('full_match'):_run(os.path.join(os.path.dirname(os.path.abspath(__file__)),'fullmatch.py')) # whole match, YouTube
 else:auto_team() if CFG.get('team_reel') else auto()
 TOTAL=now;BEAT_FROM=S[min(CFG.get('beat_from_shot',3),len(S)-1)]['t0'];print('duration',round(TOTAL,2))
-def wipe(f,p): # p -1..1, covers fully at 0
-    for k,c in enumerate([ORANGE,BLUE,NAVY]):
-        w=W*1.5;x=-W*.25+(p*(1.0+.18*(k if p<0 else 2-k)))*W*1.75;para(f,x-H*.09,0,w,H,c,1)
 def render(T):
     i=max(k for k,s in enumerate(S) if s['t0']<=T+1e-6);s=S[i];t=T-s['t0'];ts=s['a']+(0 if s['fz'] else t*s['sp'])
     dx=dy=0;fl=0;z=1;sp=0
@@ -253,7 +258,7 @@ if STILLS:
     ims=[cv2.resize(render(t),(W//4,H//4),interpolation=cv2.INTER_AREA) for t in STILLS];c=7 if V else 4
     while len(ims)%c:ims.append(ims[0]*0)
     cv2.imwrite(f'{DIR}/out/{name}_stills.png',cv2.cvtColor(np.vstack([np.hstack(ims[i:i+c]) for i in range(0,len(ims),c)]),cv2.COLOR_RGB2BGR));sys.exit()
-NF=int(TOTAL*FPS);NP=3 if SHARP else 6 # sharpened workers hold 4K pictures: six ran the laptop out of memory
+NF=int(TOTAL*FPS);NP=int(os.environ.get('CRICKET_WORKERS') or (3 if SHARP else 6)) # sharpened workers hold 4K pictures: six ran the laptop out of memory
 if PART: # render frames of one part, video only
     a,b=[NF*(PART[0]+k)//PART[1] for k in(0,1)]
     p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{PW}x{PH}','-r','30','-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-threads','4','-preset','medium','-crf','17','-maxrate',f'{20*U*U}M','-bufsize',f'{30*U*U}M','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',f'{DIR}/out/{name}_part{PART[0]}.mp4'],stdin=subprocess.PIPE)
@@ -279,14 +284,23 @@ t=tt(.45);kick=np.sin(2*np.pi*(46*t+7*(1-np.exp(-t*26))))*np.exp(-t*8)
 t=tt(.22);clap=hp(lp(R.normal(0,1,len(t)),6500),1000)*np.exp(-t*20)
 t=tt(.06);hat=hp(R.normal(0,1,len(t)),7500)*np.exp(-t*75)
 for k,a,g in sfx:add({'boom':boom,'whoosh':who}[k],a,{'boom':.6,'whoosh':.22}[k]*g)
+EX=[] # timeline.py may set AUDIO_EXTRA=[(audio file, second, gain, duck)]: commentary or crowd over the edit; duck 0-1 lowers the music under it
+for f,a,g,du in globals().get('AUDIO_EXTRA',[]):
+    x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','2','-ar',str(SR),'-f','f32le','-'],check=True,capture_output=True).stdout,np.float32).reshape(-1,2)
+    EX.append((x*(.15/(np.sqrt((x**2).mean())+1e-5)),a,g,du))
 M=CFG.get('music') # {"file","from"(second in the track where the video starts),"bpm","level"}: a licensed track instead of the generated beat
 if M and not NOMUSIC:
-    x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-ss',str(M.get('from',0)),'-i',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..',M['file']),'-t',str(TOTAL),'-ac','2','-ar',str(SR),'-f','f32le','-'],check=True,capture_output=True).stdout,np.float32).reshape(-1,2)
+    x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-ss',str(M.get('from',0)),'-i',M['file'] if os.path.isabs(M['file']) else f"{DIR}/{M['file']}" if os.path.exists(f"{DIR}/{M['file']}") else os.path.join(os.path.dirname(os.path.abspath(__file__)),'..',M['file']),'-t',str(TOTAL),'-ac','2','-ar',str(SR),'-f','f32le','-'],check=True,capture_output=True).stdout,np.float32).reshape(-1,2)
     x=x*(.12*M.get('level',1)/(np.sqrt((x**2).mean())+1e-5));dk=np.ones(len(x),np.float32) # dips for a moment under each impact
     for k,a,g in sfx:
         if k=='boom':u=(np.arange(len(x))-a*SR)/SR;dk*=np.where(u<0,1,1-.45*g*np.exp(-np.maximum(u,0)*3)).astype(np.float32)
+    for x2,a,g,du in EX:
+        if du:
+            i0=max(0,int((a-.15)*SR));i1=min(len(dk),int((a+len(x2)/SR+.4)*SR));u=np.arange(i0,i1)/SR
+            dk[i0:i1]*=(1-du*np.clip(np.minimum((u-a+.15)/.15,(a+len(x2)/SR+.4-u)/.4),0,1)).astype(np.float32)
     if TOTAL-len(x)/SR>.05:print('music is shorter than the video by',round(TOTAL-len(x)/SR,1),'s')
     mix*=.75;add(x*dk[:,None],0)
+for x2,a,g,du in EX:add(x2,a,g)
 bt=60/140;start=TOTAL if M or NOMUSIC else BEAT_FROM;q=0;notes=[41.2,41.2,49,36.7]
 while start+q*bt/2<TOTAL-1.2:
     a=start+q*bt/2;s16=q%16;add(hat,a,.06 if q%2 else .09)
@@ -301,7 +315,7 @@ if AUDIO:sys.exit()
 ws=[subprocess.Popen([sys.executable,__file__,DIR,sys.argv[2]]+['--sharp']*SHARP+['--nomusic']*NOMUSIC+['--part',f'{k}/{NP}'],stdout=subprocess.DEVNULL) for k in range(NP)]
 if any([w.wait() for w in ws]):sys.exit('a render part failed')
 parts=[f'{name}_part{k}.mp4' for k in range(NP)];open(f'{DIR}/out/{name}_parts.txt','w').write(''.join(f"file '{q}'\n" for q in parts))
-r=subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-i',f'{DIR}/out/{name}_parts.txt','-i',f'{DIR}/out/{name}.wav','-map','0:v','-map','1:a','-c:v','copy','-af','loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,alimiter=limit=0.7:level=disabled','-ar','48000','-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest',f'{DIR}/out/{name}.mp4']).returncode
+r=subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-i',f'{DIR}/out/{name}_parts.txt','-i',f'{DIR}/out/{name}.wav','-map','0:v','-map','1:a','-c:v','copy','-af','loudnorm=I=-14:TP=-2:LRA=11,aresample=192000,alimiter=limit=0.63:level=disabled:attack=1,aresample=48000','-ar','48000','-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest',f'{DIR}/out/{name}.mp4']).returncode
 if r==0:
     for q in parts+[f'{name}_parts.txt']:os.remove(f'{DIR}/out/{q}')
 print('exit',r)

@@ -1,6 +1,12 @@
 # Learnings (newest first)
 Add a few lines after every match: what went wrong, what worked.
 
+## TV looks, score-bar facts, own commentators
+- `score.py facts` only uses a value when consecutive score bars differ by one legal ball; the rest is left out. Checked on one innings: 24 of 24 right.
+- A voice described as "extremely excited" came out shrill (340 Hz). Describe the low register first, the excitement second, make several takes.
+- Do not copy a real commentator's voice: courts protect it and YouTube removes copies. Make original voices.
+- The voice engine and a 4K render together can run a laptop out of memory: one after the other.
+
 ## No-music video, more tracks, thumbnails, WhatsApp, team and season reels
 - Song tempos on the web disagree (one ballad: 100 BPM on chord sites, 80 for a remix): say which figure was used. A slow song makes the
   beat-counted edit long (100 BPM: 67 s instead of 45): double the tempo under about 110 BPM.

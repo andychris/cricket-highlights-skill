@@ -1,0 +1,44 @@
+{
+ "caller_1": {
+  "role": "caller",
+  "about": "deepest",
+  "made_from": "Indian man, fluent English with a clear natural Indian English accent. Deep, husky, gravelly baritone, about forty-five. Live cricket commentary at a big moment: strong, punchy, dramatic, low pitch, stressing the key words.",
+  "ref_text": "Here he comes. He goes big, he goes high, and that is out of here! What a strike! Six runs! The crowd is on its feet!"
+ },
+ "caller_2": {
+  "role": "caller",
+  "about": "slowest, dramatic",
+  "made_from": "Indian man, fluent English with a clear natural Indian English accent. Deep, husky, gravelly baritone, about forty-five. Live cricket commentary at a big moment: strong, punchy, dramatic, low pitch, stressing the key words.",
+  "ref_text": "Here he comes. He goes big, he goes high, and that is out of here! What a strike! Six runs! The crowd is on its feet!"
+ },
+ "caller_3": {
+  "role": "caller",
+  "about": "in between",
+  "made_from": "Indian man, fluent English with a clear natural Indian English accent. Very deep, low-pitched bass voice, about fifty years old, rich and resonant. A TV cricket commentator, thrilled but in control, low register, powerful chest voice, never shrill.",
+  "ref_text": "Here he comes. He goes big, he goes high, and that is out of here! What a strike! Six runs! The crowd is on its feet!"
+ },
+ "storyteller_1": {
+  "role": "storyteller",
+  "about": "deep and calm",
+  "made_from": "A male cricket TV presenter in his fifties with a warm, rich, smooth baritone voice. He is from India and speaks fluent English with a clear, natural educated Indian English accent. Calm, measured and inviting, with gentle pauses, like the opening of a big match broadcast.",
+  "ref_text": "Good afternoon, and welcome. The sun is out, the pitch looks good, and two proud teams are ready for a big contest."
+ },
+ "storyteller_2": {
+  "role": "storyteller",
+  "about": "lighter",
+  "made_from": "A male cricket TV presenter in his fifties with a warm, rich, smooth baritone voice. He is from India and speaks fluent English with a clear, natural educated Indian English accent. Calm, measured and inviting, with gentle pauses, like the opening of a big match broadcast.",
+  "ref_text": "Good afternoon, and welcome. The sun is out, the pitch looks good, and two proud teams are ready for a big contest."
+ },
+ "expert_1": {
+  "role": "expert",
+  "about": "lower",
+  "made_from": "A male former cricketer turned TV analyst in his thirties with a bright, light tenor voice. He is from India and speaks fluent English with a clear, natural educated Indian English accent. Quick, witty and friendly, smiling as he speaks, energetic conversational pace.",
+  "ref_text": "Look at that front foot, clears it out of the way, and once he does that, there is only one place this ball is going!"
+ },
+ "expert_2": {
+  "role": "expert",
+  "about": "brighter",
+  "made_from": "A male former cricketer turned TV analyst in his thirties with a bright, light tenor voice. He is from India and speaks fluent English with a clear, natural educated Indian English accent. Quick, witty and friendly, smiling as he speaks, energetic conversational pace.",
+  "ref_text": "Look at that front foot, clears it out of the way, and once he does that, there is only one place this ball is going!"
+ }
+}
