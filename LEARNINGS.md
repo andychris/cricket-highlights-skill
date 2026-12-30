@@ -6,7 +6,7 @@ Add a few lines after every match: what went wrong, what worked.
   beat-counted edit long (100 BPM: 67 s instead of 45): double the tempo under about 110 BPM.
 - Two tempo methods (spectrum and autocorrelation) agreed on 12 Mixkit tracks; one was dropped because they did not (120 vs 180).
   Mixkit has almost no Indian music: "India" (Arulo, EDM with a desi feel) is the one with energy.
-- A loud track peaked at +0.4 dB after loudnorm: render.py now ends with a limiter at -1.5 dB.
+- A loud track peaked at +0.4 dB after loudnorm: render.py ends with a limiter; AAC adds up to 1.5 dB of peak, so it is set to -3 dB.
 - Score bar at a wicket: the out batter's name is gone already; take both names from the reading before, and the out one is whoever
   is missing on the next reading. The last wicket of an innings has no next batter: take it from the scorecard.
 - The Instagram grid shows the middle 3:4 of a cover (y 240-1680 of 1920): keep the cover's text inside it.

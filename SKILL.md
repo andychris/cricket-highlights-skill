@@ -40,6 +40,9 @@ Team-mates and other teams: check the scorecard. Two players can have similar na
 
 **Bowler or fielder**
 4. Set `clips` in match.json from the wicket times (`video_at` = time minus 45, `length` 60), `grab`, then `sheet` at 10 fps around the release.
+   Only people standing or walking = the ball is before the clip (the bar can be up to 80 s late at a wicket): take 45 off its `video_at`,
+   delete its two files in `src/`, `grab` again. The stream can skip: if the ball itself is missing, say so, and leave that wicket out or
+   show the run-up and the celebration without a replay.
    Set `start`/`dur`, `frames`.
 5. Copy `timeline.py` from `examples/bowler-2-for-3` (all on the beat) and change the moments.
    `shot(clip, from, to, camera_keys, speed, ov=[(overlay, start, dur)], hit=[...])`; camera keys are (source second, centre x, centre y, crop width).
@@ -50,7 +53,7 @@ Team-mates and other teams: check the scorecard. Two players can have similar na
    best boundaries spread over the batters, sixes and milestones, and its wickets, most of all the key ones.
    match.json: `"team_reel": true`, `player` = team name, `figures` = the team's total, `figures_line` (opponents' score, result), `rows` = three
    top performers, `headline` / `subline` / `teams` / `event` / `cold` for the title and cold open.
-5. `S/score.py pick low.mp4 <dir> 3,9,20,...`, then `grab`, `shots` (wickets get guesses too), `hits` (a wicket: the moment of the ball
+5. `S/score.py pick low.mp4 <dir> 3,9,20,...`, then `grab`, `shots` (wickets get guesses too; late bar: see Bowler step 4), `hits` (a wicket: the moment of the ball
    and where the batter stands), `frames`. Check each ball: `who` short and right (e.g. `NAME #10`), wicket `card` [batter, how out from
    the scorecard, score], `team` as text with the team name when bowling (`AWAY XI 38/5`). No timeline.py needed: `batter.py` builds it.
 

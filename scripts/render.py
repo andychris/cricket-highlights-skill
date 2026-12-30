@@ -301,7 +301,7 @@ if AUDIO:sys.exit()
 ws=[subprocess.Popen([sys.executable,__file__,DIR,sys.argv[2]]+['--sharp']*SHARP+['--nomusic']*NOMUSIC+['--part',f'{k}/{NP}'],stdout=subprocess.DEVNULL) for k in range(NP)]
 if any([w.wait() for w in ws]):sys.exit('a render part failed')
 parts=[f'{name}_part{k}.mp4' for k in range(NP)];open(f'{DIR}/out/{name}_parts.txt','w').write(''.join(f"file '{q}'\n" for q in parts))
-r=subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-i',f'{DIR}/out/{name}_parts.txt','-i',f'{DIR}/out/{name}.wav','-map','0:v','-map','1:a','-c:v','copy','-af','loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,alimiter=limit=0.84:level=disabled','-ar','48000','-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest',f'{DIR}/out/{name}.mp4']).returncode
+r=subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-i',f'{DIR}/out/{name}_parts.txt','-i',f'{DIR}/out/{name}.wav','-map','0:v','-map','1:a','-c:v','copy','-af','loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,alimiter=limit=0.7:level=disabled','-ar','48000','-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest',f'{DIR}/out/{name}.mp4']).returncode
 if r==0:
     for q in parts+[f'{name}_parts.txt']:os.remove(f'{DIR}/out/{q}')
 print('exit',r)
