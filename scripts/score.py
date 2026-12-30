@@ -95,7 +95,9 @@ if __name__=='__main__':
             for r in R:
                 s=r['score']
                 if not s:continue
-                if p and s[0]<p[0]-20:inn+=1;p=None;bat={}
+                if p and s[0]<p[0]-20:
+                    if not re.match(r'0\.',r['over'] or ''):continue # a misread score, not a new innings
+                    inn+=1;p=None;bat={}
                 for n,x in((r['n1'],r['r1']),(r['n2'],r['r2'])):
                     n=nm(n)
                     if not n or not x:continue
@@ -115,7 +117,7 @@ if __name__=='__main__':
                     pr=r
             if c=='match':
                 for i,e in enumerate(E,1):print(f"{i:3d}  inn {e['inn']}  {e['over']:>5}  {e['kind'].upper():6}  {e['who']}"+(f" {e['before']}>{e['after']}" if e['before'] is not None else f"  (bowler) out: {e.get('out','?')} {e.get('out_score','')}")+f"  team {e['score']}  bar at {e['t']}")
-                for k in(1,2):print(f'innings {k}:',sum(e['inn']==k and e['kind']=='four' for e in E),'fours,',sum(e['inn']==k and e['kind']=='six' for e in E),'sixes,',sum(e['inn']==k and e['kind']=='wicket' for e in E),'wickets - compare with the scorecard')
+                for k in range(1,inn+1):print(f'innings {k}:',sum(e['inn']==k and e['kind']=='four' for e in E),'fours,',sum(e['inn']==k and e['kind']=='six' for e in E),'sixes,',sum(e['inn']==k and e['kind']=='wicket' for e in E),'wickets - compare with the scorecard')
             else:
                 f=sys.argv[3]+'/match.json';M=json.load(open(f,encoding='utf8'));M['clips']={};M['balls']=[]
                 for i in map(int,sys.argv[4].split(',')):
